@@ -1,4 +1,6 @@
-import 'package:MovieApp/Models/details_model.dart';
+// import 'package:MovieApp/Models/details_model.dart';
+
+import 'details_model.dart';
 
 class TVShow implements DetailsModel {
   final int id;
