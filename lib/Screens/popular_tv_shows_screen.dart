@@ -135,9 +135,7 @@ class _PopularTvShowsScreenState extends State<PopularTvShowsScreen> {
                               ),
                               const SizedBox(height: 7),
                               Text(
-                                show.title.isNotEmpty
-                                ? show.title
-                                    : 'No Title',
+                                show.title.isNotEmpty ? show.title : 'No Title',
                                 style: GoogleFonts.montserrat(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
