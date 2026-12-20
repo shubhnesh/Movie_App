@@ -1,7 +1,7 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:MovieApp/Models/details_model.dart';
+import 'package:movie_app/Models/details_model.dart';
 
 class DetailsScreen extends StatelessWidget {
   final DetailsModel model;

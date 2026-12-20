@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:MovieApp/Screens/all_popular_tv_shows_screen.dart';
-import 'package:MovieApp/Screens/details_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:MovieApp/Models/tvShow_model.dart';
-import 'package:MovieApp/services/popular_tv_shows.dart';
+import 'package:movie_app/Models/tvShow_model.dart';
+import 'package:movie_app/Screens/all_popular_tv_shows_screen.dart';
+import 'package:movie_app/Screens/details_screen.dart';
+import 'package:movie_app/services/popular_tv_shows.dart';
 
 class PopularTvShowsScreen extends StatefulWidget {
   const PopularTvShowsScreen({super.key});

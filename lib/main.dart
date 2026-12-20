@@ -1,8 +1,8 @@
-import 'package:MovieApp/Screens/popular_tv_shows_screen.dart';
-import 'package:MovieApp/Screens/top_rated_movies_screen.dart';
-import 'package:MovieApp/Screens/trending_movies_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:movie_app/Screens/popular_tv_shows_screen.dart';
+import 'package:movie_app/Screens/top_rated_movies_screen.dart';
+import 'package:movie_app/Screens/trending_movies_screen.dart';
 
 void main() => runApp(const MyApp());
 

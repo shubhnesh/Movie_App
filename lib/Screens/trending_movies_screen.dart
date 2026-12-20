@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:MovieApp/Models/movie_model.dart';
-import 'package:MovieApp/Screens/all_trending_movies_screen.dart';
-import 'package:MovieApp/Screens/details_screen.dart';
-import 'package:MovieApp/services/trending.dart';
+import 'package:movie_app/Models/movie_model.dart';
+import 'package:movie_app/Screens/all_trending_movies_screen.dart';
+import 'package:movie_app/Screens/details_screen.dart';
+import 'package:movie_app/services/trending.dart';
 
 class TrendingMovies extends StatefulWidget {
   const TrendingMovies({super.key});
