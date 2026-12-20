@@ -89,10 +89,11 @@ jobs:
 
       # 9. Dependency vulnerability scanning
       - name: Scan Dependencies
-        uses: google/osv-scanner-action/osv-scanner-action@v2
+        uses: google/osv-scanner-action/osv-scanner-action@v2.8.0
         with:
           scan-args: |-
-            --lockfile=pubspec.lock
+            -r
+            .
 
       # ======================================
       # BUILD ONLY FOR PUSHES AND MANUAL RUNS
