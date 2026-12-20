@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:MovieApp/Models/movie_model.dart';
-import 'package:MovieApp/Screens/details_screen.dart';
-import 'package:MovieApp/services/getTopRated.dart';
+import 'package:movie_app/Models/movie_model.dart';
+import 'package:movie_app/Screens/details_screen.dart';
+import 'package:movie_app/services/getTopRated.dart';
 
 class AllTopRatedMoviesScreen extends StatefulWidget {
   const AllTopRatedMoviesScreen({super.key});

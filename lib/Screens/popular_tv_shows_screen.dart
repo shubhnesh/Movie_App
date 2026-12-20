@@ -1,9 +1,9 @@
-import 'package:MovieApp/Screens/all_popular_tv_shows_screen.dart';
-import 'package:MovieApp/Screens/details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:MovieApp/Models/tvShow_model.dart';
-import 'package:MovieApp/services/popular_tv_shows.dart';
+import 'package:movie_app/Models/tvShow_model.dart';
+import 'package:movie_app/Screens/all_popular_tv_shows_screen.dart';
+import 'package:movie_app/Screens/details_screen.dart';
+import 'package:movie_app/services/popular_tv_shows.dart';
 
 class PopularTvShowsScreen extends StatefulWidget {
   const PopularTvShowsScreen({super.key});
@@ -113,8 +113,9 @@ class _PopularTvShowsScreenState extends State<PopularTvShowsScreen> {
                                   fit: BoxFit.cover,
                                   loadingBuilder:
                                       (context, child, loadingProgress) {
-                                        if (loadingProgress == null)
+                                        if (loadingProgress == null) {
                                           return child;
+                                        }
                                         return Container(
                                           height: 200,
                                           width: 140,
@@ -135,9 +136,7 @@ class _PopularTvShowsScreenState extends State<PopularTvShowsScreen> {
                               ),
                               const SizedBox(height: 7),
                               Text(
-                                show.title.isNotEmpty
-                                ? show.title
-                                    : 'No Title',
+                                show.title.isNotEmpty ? show.title : 'No Title',
                                 style: GoogleFonts.montserrat(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,

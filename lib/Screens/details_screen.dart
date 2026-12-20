@@ -1,11 +1,11 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:MovieApp/Models/details_model.dart';
+import 'package:movie_app/Models/details_model.dart';
 
 class DetailsScreen extends StatelessWidget {
   final DetailsModel model;
-  const DetailsScreen({Key? key, required this.model}) : super(key: key);
+  const DetailsScreen({super.key, required this.model});
 
   @override
   Widget build(BuildContext context) {
@@ -144,7 +144,7 @@ class DetailsScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.5),
+                  color: Colors.black.withValues(alpha: 0.5),
                   offset: const Offset(0, 7),
                   blurRadius: 10,
                   spreadRadius: 1.5,

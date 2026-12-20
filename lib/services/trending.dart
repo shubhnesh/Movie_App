@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+
 import '../Models/movie_model.dart';
 
 Future<List<Movie>> getTrendingMoviesPage(int page) async {

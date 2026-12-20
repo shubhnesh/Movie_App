@@ -1,12 +1,12 @@
-import 'package:MovieApp/Screens/all_top_rated_movies_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:MovieApp/Models/movie_model.dart';
-import 'package:MovieApp/Screens/details_screen.dart';
-import 'package:MovieApp/services/getTopRated.dart';
+import 'package:movie_app/Models/movie_model.dart';
+import 'package:movie_app/Screens/all_top_rated_movies_screen.dart';
+import 'package:movie_app/Screens/details_screen.dart';
+import 'package:movie_app/services/getTopRated.dart';
 
 class TopRatedMoviesScreen extends StatefulWidget {
-  const TopRatedMoviesScreen({Key? key}) : super(key: key);
+  const TopRatedMoviesScreen({super.key});
 
   @override
   State<TopRatedMoviesScreen> createState() => _TopRatedMoviesScreenState();
@@ -113,8 +113,9 @@ class _TopRatedMoviesScreenState extends State<TopRatedMoviesScreen> {
                                   fit: BoxFit.cover,
                                   loadingBuilder:
                                       (context, child, loadingProgress) {
-                                        if (loadingProgress == null)
+                                        if (loadingProgress == null) {
                                           return child;
+                                        }
                                         return Container(
                                           height: 200,
                                           width: 140,
