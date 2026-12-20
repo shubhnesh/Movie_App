@@ -113,8 +113,9 @@ class _PopularTvShowsScreenState extends State<PopularTvShowsScreen> {
                                   fit: BoxFit.cover,
                                   loadingBuilder:
                                       (context, child, loadingProgress) {
-                                        if (loadingProgress == null)
+                                        if (loadingProgress == null) {
                                           return child;
+                                        }
                                         return Container(
                                           height: 200,
                                           width: 140,

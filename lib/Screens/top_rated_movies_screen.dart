@@ -6,7 +6,7 @@ import 'package:MovieApp/Screens/details_screen.dart';
 import 'package:MovieApp/services/getTopRated.dart';
 
 class TopRatedMoviesScreen extends StatefulWidget {
-  const TopRatedMoviesScreen({Key? key}) : super(key: key);
+  const TopRatedMoviesScreen({super.key});
 
   @override
   State<TopRatedMoviesScreen> createState() => _TopRatedMoviesScreenState();
@@ -113,8 +113,9 @@ class _TopRatedMoviesScreenState extends State<TopRatedMoviesScreen> {
                                   fit: BoxFit.cover,
                                   loadingBuilder:
                                       (context, child, loadingProgress) {
-                                        if (loadingProgress == null)
+                                        if (loadingProgress == null) {
                                           return child;
+                                        }
                                         return Container(
                                           height: 200,
                                           width: 140,

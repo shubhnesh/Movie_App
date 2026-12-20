@@ -5,10 +5,18 @@ import 'details_model.dart';
 class Movie implements DetailsModel {
   String backdropURL;
   String posterURL;
+
+  @override
   String title;
+
   String about;
+
+  @override
   String voteAverage;
+
   String release;
+
+  @override
   int id;
 
   Movie({
