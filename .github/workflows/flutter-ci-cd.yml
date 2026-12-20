@@ -89,7 +89,7 @@ jobs:
 
       # 9. Dependency vulnerability scanning
       - name: Scan Dependencies
-        uses: google/osv-scanner-action/osv-scanner-action@v2.0.2
+        uses: google/osv-scanner-action/osv-scanner-action@v2.8.0
         with:
           scan-args: |-
             -r
