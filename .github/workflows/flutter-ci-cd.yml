@@ -1,3 +1,4 @@
+
 name: Flutter CI/CD Pipeline
 
 on:
@@ -20,7 +21,7 @@ concurrency:
   group: flutter-ci-${{ github.ref }}
   cancel-in-progress: true
 
-# Default permission for the workflow
+# Default workflow permissions
 permissions:
   contents: read
 
@@ -32,6 +33,7 @@ jobs:
   ci:
     name: CI - Quality, Security & Build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     permissions:
       contents: read
@@ -150,7 +152,7 @@ jobs:
           cat > release/build-info.txt <<EOF
           Application: RDX
           Repository: $GITHUB_REPOSITORY
-          Branch: $GITHUB_REF_NAME
+          Branch/Tag: $GITHUB_REF_NAME
           Commit: $GITHUB_SHA
           Build Number: $GITHUB_RUN_NUMBER
           Run ID: $GITHUB_RUN_ID
@@ -166,7 +168,7 @@ jobs:
         working-directory: release
         run: sha256sum -c app-release.apk.sha256
 
-      # 16. Upload development/build artifact
+      # 16. Upload APK artifact
       - name: Upload APK Artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
@@ -174,6 +176,7 @@ jobs:
           name: rdx-apk-${{ github.run_number }}
           path: release/
           retention-days: 14
+          if-no-files-found: error
 
       # 17. Generate CI summary
       - name: Generate CI Summary
@@ -194,11 +197,12 @@ jobs:
 
   # ==========================================
   # JOB 2: PRODUCTION RELEASE
-  # Runs only for version tags such as v1.0.0
+  # Only for version tags such as v1.0.0
   # ==========================================
   release:
     name: Create Production Release
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     needs: ci
 
@@ -216,12 +220,17 @@ jobs:
           name: rdx-apk-${{ github.run_number }}
           path: release/
 
-      # 2. Verify downloaded APK
+      # 2. Verify downloaded release files
       - name: Verify Release Files
         working-directory: release
         run: |
           test -s app-release.apk
+          test -s app-release.apk.sha256
+          test -s build-info.txt
+
           sha256sum -c app-release.apk.sha256
+
+          echo "Release files verified successfully."
 
       # 3. Create GitHub Release
       - name: Create GitHub Release
@@ -244,11 +253,13 @@ jobs:
   notify:
     name: Telegram Notifications
     runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     needs:
       - ci
       - release
 
+    # Run even if CI or release fails
     if: always()
 
     permissions:
@@ -256,7 +267,9 @@ jobs:
 
     steps:
 
-      # 1. Success notification
+      # ======================================
+      # 1. SUCCESS NOTIFICATION
+      # ======================================
       - name: Send Telegram Success Notification
         if: >-
           github.event_name != 'pull_request' &&
@@ -298,17 +311,45 @@ jobs:
           📥 View Build:
           ${DOWNLOAD_URL}"
 
-          RESPONSE=$(curl --fail-with-body --silent --show-error \
+          RESPONSE_FILE=$(mktemp)
+
+          if ! HTTP_STATUS=$(curl --silent --show-error \
+            --connect-timeout 10 \
+            --max-time 30 \
             --retry 3 \
             --retry-delay 2 \
             -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${CHAT_ID}" \
-            --data-urlencode "text=${MESSAGE}")
+            --data-urlencode "text=${MESSAGE}" \
+            -o "$RESPONSE_FILE" \
+            -w "%{http_code}"); then
 
-          echo "$RESPONSE"
-          echo "$RESPONSE" | grep -q '"ok":true'
+            echo "::warning::Unable to connect to Telegram API."
+            rm -f "$RESPONSE_FILE"
+            exit 0
+          fi
 
-      # 2. Failure notification
+          echo "Telegram HTTP Status: $HTTP_STATUS"
+
+          if [ -s "$RESPONSE_FILE" ]; then
+            cat "$RESPONSE_FILE"
+          fi
+
+          if [ "$HTTP_STATUS" != "200" ] || \
+             ! jq -e '.ok == true' "$RESPONSE_FILE" > /dev/null 2>&1; then
+
+            echo "::warning::Telegram success notification failed."
+            rm -f "$RESPONSE_FILE"
+            exit 0
+          fi
+
+          echo "Telegram success notification sent."
+          rm -f "$RESPONSE_FILE"
+
+
+      # ======================================
+      # 2. FAILURE NOTIFICATION
+      # ======================================
       - name: Send Telegram Failure Notification
         if: >-
           github.event_name != 'pull_request' &&
@@ -322,6 +363,8 @@ jobs:
           RUN_NUMBER: ${{ github.run_number }}
           COMMIT: ${{ github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          CI_STATUS: ${{ needs.ci.result }}
+          RELEASE_STATUS: ${{ needs.release.result }}
 
         run: |
           if [ -z "$BOT_TOKEN" ] || [ -z "$CHAT_ID" ]; then
@@ -335,170 +378,46 @@ jobs:
           Build: #${RUN_NUMBER}
           Commit: ${COMMIT:0:7}
 
+          CI Status: ${CI_STATUS}
+          Release Status: ${RELEASE_STATUS}
+
           🔍 View Build Logs:
           ${RUN_URL}"
 
-          RESPONSE=$(curl --fail-with-body --silent --show-error \
+          RESPONSE_FILE=$(mktemp)
+
+          if ! HTTP_STATUS=$(curl --silent --show-error \
+            --connect-timeout 10 \
+            --max-time 30 \
             --retry 3 \
             --retry-delay 2 \
             -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${CHAT_ID}" \
-            --data-urlencode "text=${MESSAGE}")
+            --data-urlencode "text=${MESSAGE}" \
+            -o "$RESPONSE_FILE" \
+            -w "%{http_code}"); then
 
-          echo "$RESPONSE"
-          echo "$RESPONSE" | grep -q '"ok":true'
+            echo "::warning::Unable to connect to Telegram API."
+            rm -f "$RESPONSE_FILE"
+            exit 0
+          fi
 
+          echo "Telegram HTTP Status: $HTTP_STATUS"
 
+          if [ -s "$RESPONSE_FILE" ]; then
+            cat "$RESPONSE_FILE"
+          fi
 
+          if [ "$HTTP_STATUS" != "200" ] || \
+             ! jq -e '.ok == true' "$RESPONSE_FILE" > /dev/null 2>&1; then
 
+            echo "::warning::Telegram failure notification failed."
+            rm -f "$RESPONSE_FILE"
+            exit 0
+          fi
 
-
-          
-
-
-
-
-
-
-
-
-
-
-
-# name: Flutter APK Build
-
-# on:
-#   push:
-#     branches:
-#       - main
-
-# jobs:
-#   build:
-
-#     runs-on: ubuntu-latest
-
-#     steps:
-      
-#       # 1. Check out the repository code
-#       - name: Checkout
-#         uses: actions/checkout@v4
-
-#        # 2. Set up Java (required for Android builds)
-#       - name: Setup Java
-#         uses: actions/setup-java@v4
-#         with:
-#           distribution: temurin
-#           java-version: '21'
-
-#       # 3. Set up the Flutter environment
-#       - name: Setup Flutter
-#         uses: subosito/flutter-action@v2
-#         with:
-#           flutter-version: '3.35.3'
-
-#       # 4. Get Flutter packages
-#       - name: Install Packages
-#         run: flutter pub get
-
-
-#       # 5. Build the Android release APK (or appbundle)
-#       - name: Build Release APK
-#         run: flutter build apk --release
-
-#        # 6. Upload the generated build artifact to GitHub
-#       - name: Upload APK
-#         uses: actions/upload-artifact@v4
-#         with:
-#           name: release-apk
-#           path: build/app/outputs/flutter-apk/app-release.apk
-#           retention-days: 7
-
-#       # 7. Get Artifact URL
-#       - name: Get Artifact URL
-#         id: artifact
-#         env:
-#           GH_TOKEN: ${{ github.token }}
-#         run: |
-#           ARTIFACT_ID=$(gh api \
-#             repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts \
-#             --jq '.artifacts[] | select(.name=="release-apk") | .id' \
-#             | head -n 1)
-
-#           ARTIFACT_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts/${ARTIFACT_ID}"
-
-#           echo "Artifact ID: $ARTIFACT_ID"
-#           echo "Artifact URL: $ARTIFACT_URL"
-
-#           echo "artifact_url=$ARTIFACT_URL" >> "$GITHUB_OUTPUT"
-
-#       # 8. Send APK via Gmail
-#       - name: Send APK via Email
-#         uses: dawidd6/action-send-mail@v3
-#         with:
-#           # Specify connection via URL (replaces server_address, server_port, secure,
-#           # username and password)
-          
-#           # Required mail server address if not connection_url:
-#           server_address: smtp.gmail.com
-
-#           # Server port, default 25:
-#           server_port: 465
-
-#           # Optional: whether this connection uses TLS (default is true if server_port is 465)
-#           secure: true
-
-#           # Optional (recommended) mail server username:
-#           username: ${{secrets.MAIL_USERNAME}}
-
-#           # Optional (recommended) mail server password:
-#           password: ${{secrets.MAIL_PASSWORD}}
-
-#           # Required mail subject:
-#           subject: "APK Build #${{github.run_number}}"
-
-#           # Optional recipients. Separate multiple addresses by a comma (possibly surrounded by whitespace):
-#           to: shubhneshkashyap92@gmail.com, siddhantbisht440@gmail.com
-#           from: GitHub CI
-
-#           # Optional plain body:
-#           html_body: |
-#             <html>
-#               <body>
-
-#                 <h2>🚀 Flutter APK Build Successful</h2>
-
-#                 <p>
-#                   Your Flutter APK has been built successfully.
-#                 </p>
-
-#                 <p>
-#                   <strong>Repository:</strong>
-#                   ${{ github.repository }}
-#                   <br>
-
-#                   <strong>Branch:</strong>
-#                   ${{ github.ref_name }}
-#                   <br>
-
-#                   <strong>Build:</strong>
-#                   #${{ github.run_number }}
-#                   <br>
-
-#                   <strong>Commit:</strong>
-#                   ${{ github.sha }}
-#                 </p>
-
-#                 <p>
-#                   <a href="${{ steps.artifact.outputs.artifact_url }}">
-#                     📱 Download APK
-#                   </a>
-#                 </p>
-
-#               </body>
-#             </html>
-  
-
-
+          echo "Telegram failure notification sent."
+          rm -f "$RESPONSE_FILE"
 
 
 
