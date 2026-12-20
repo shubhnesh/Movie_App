@@ -150,7 +150,7 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           cat > release/build-info.txt <<EOF
-          Application: RDX
+          Application: MovieApp
           Repository: $GITHUB_REPOSITORY
           Branch/Tag: $GITHUB_REF_NAME
           Commit: $GITHUB_SHA
@@ -173,7 +173,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: rdx-apk-${{ github.run_number }}
+          name: movie_app-apk-${{ github.run_number }}
           path: release/
           retention-days: 14
           if-no-files-found: error
@@ -183,7 +183,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "## RDX CI/CD Pipeline"
+            echo "## MovieApp CI/CD Pipeline"
             echo ""
             echo "| Detail | Value |"
             echo "|---|---|"
@@ -217,7 +217,7 @@ jobs:
       - name: Download Build Artifact
         uses: actions/download-artifact@v4
         with:
-          name: rdx-apk-${{ github.run_number }}
+          name: movie_app-apk-${{ github.run_number }}
           path: release/
 
       # 2. Verify downloaded release files
@@ -237,7 +237,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: RDX ${{ github.ref_name }}
+          name: MovieApp ${{ github.ref_name }}
           files: |
             release/app-release.apk
             release/app-release.apk.sha256
@@ -301,7 +301,7 @@ jobs:
             BUILD_TYPE="Development Build"
           fi
 
-          MESSAGE="✅ RDX CI/CD Successful
+          MESSAGE="✅ MovieApp CI/CD Successful
 
           Type: ${BUILD_TYPE}
           Branch/Tag: ${BRANCH}
@@ -372,7 +372,7 @@ jobs:
             exit 0
           fi
 
-          MESSAGE="❌ RDX CI/CD Failed
+          MESSAGE="❌ MovieApp CI/CD Failed
 
           Branch/Tag: ${BRANCH}
           Build: #${RUN_NUMBER}
