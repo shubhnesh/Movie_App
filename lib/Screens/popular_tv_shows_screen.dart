@@ -1,6 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:MovieApp/Screens/all_popular_tv_shows_screen.dart';
 import 'package:MovieApp/Screens/details_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:MovieApp/Models/tvShow_model.dart';
 import 'package:MovieApp/services/popular_tv_shows.dart';
